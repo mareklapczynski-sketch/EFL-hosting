@@ -1,0 +1,2276 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="carbon">
+  <title>Analiza Załącznika Bezpieczeństwa i Architektura 4 Modułów Usługowych EFL — do użytku wewnętrznego</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js" defer></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Surfaces & Page Ground */
+      --background: #f3f6fa;
+      --surface-container-low: #ffffff;
+      --surface-container: #eaeff5;
+      --surface-container-high: #dde5ef;
+
+      /* Corporate Navy Hero Surface */
+      --hero-bg: #0c2244;
+      --hero-surface: #15315c;
+      --hero-border: #25487d;
+      --hero-text: #f8fafc;
+      --hero-muted: #cbd5e1;
+      --hero-mint: #34d399;
+      --hero-mint-bg: #0e3a42;
+      --hero-mint-border: #1e6b62;
+
+      /* Ink */
+      --on-surface: #0f213d;
+      --on-surface-variant: #475569;
+
+      /* Rules & Outlines */
+      --outline: #cbd5e1;
+      --outline-variant: #e2e8f0;
+
+      /* Brand & Semantic Accents (Corporate Navy + Fresh EFL Mint/Emerald) */
+      --primary: #0f294d;
+      --on-primary: #ffffff;
+      --primary-container: #e3ecf7;
+      --on-primary-container: #0f294d;
+
+      --secondary: #047857;
+      --secondary-accent: #10b981;
+      --secondary-container: #d1fae5;
+      --on-secondary-container: #065f46;
+
+      --tertiary: #0369a1;
+      --tertiary-container: #e0f2fe;
+      --on-tertiary-container: #0c4a6e;
+
+      --positive: #047857;
+      --warning: #b45309;
+      --warning-container: #fef3c7;
+      --on-warning-container: #92400e;
+      --error: #b91c1c;
+      --on-error: #ffffff;
+      --error-container: #fee2e2;
+      --on-error-container: #991b1b;
+
+      /* Data Series */
+      --data-1: #0f294d;
+      --data-2: #059669;
+      --data-3: #0284c7;
+      --data-4: #d97706;
+      --data-5: #4f46e5;
+      --data-context: #94a3b8;
+
+      /* Focus */
+      --focus: #059669;
+
+      /* Fonts */
+      --font-headline: 'Noto Sans', sans-serif;
+      --font-body: 'Noto Sans', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Type Scale (Dashboard / Explorer) */
+      --display-size: clamp(1.65rem, 1.3rem + 1.25vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.08rem + 0.55vw, 1.55rem);
+      --subhead-size: clamp(1.02rem, 0.96rem + 0.22vw, 1.15rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.14vw, 0.98rem);
+      --label-size: 0.75rem;
+
+      /* Spacing Scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Radii */
+      --rounded-sm: 0.375rem;
+      --rounded: 0.5rem;
+      --rounded-lg: 1rem;
+      --rounded-full: 9999px;
+
+      /* Effects */
+      --shadow-sm: 0 1px 3px rgba(12, 34, 68, 0.06), 0 1px 2px rgba(12, 34, 68, 0.04);
+      --shadow-md: 0 10px 25px -5px rgba(12, 34, 68, 0.08), 0 4px 10px -2px rgba(12, 34, 68, 0.04);
+      --card-border: 1px solid var(--outline-variant);
+      --accent-bar: 3px solid var(--secondary-accent);
+      --navy-bar: 3px solid var(--primary);
+      --error-bar: 3px solid var(--error);
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Consistent icon & inline code sizing */
+    .lucide {
+      width: 1.125rem;
+      height: 1.125rem;
+      flex-shrink: 0;
+    }
+    .hero-badge .lucide,
+    .kpi-label .lucide,
+    .btn .lucide,
+    .summary-strip .lucide {
+      width: 1rem;
+      height: 1rem;
+    }
+    code {
+      font-family: var(--font-label);
+      font-size: 0.82em;
+      background: var(--surface-container);
+      padding: 0.1rem 0.35rem;
+      border-radius: var(--rounded-sm);
+      color: var(--primary);
+    }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Layout shell */
+    .hero-band {
+      background: linear-gradient(135deg, var(--hero-bg) 0%, var(--hero-surface) 100%);
+      color: var(--hero-text);
+      border-bottom: 4px solid var(--secondary-accent);
+      padding: var(--space-xl) var(--space-lg) var(--space-lg);
+    }
+
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-2xl);
+      max-width: 1260px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Hero Styling */
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      background: var(--hero-surface);
+      color: var(--hero-text);
+      border: 1px solid var(--hero-border);
+    }
+    .hero-badge--mint {
+      background: var(--hero-mint-bg);
+      color: var(--hero-mint);
+      border-color: var(--hero-mint-border);
+    }
+
+    .hero-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 var(--space-md);
+      color: var(--hero-text);
+      max-width: 52ch;
+    }
+
+    .hero-subtitle {
+      font-size: var(--subhead-size);
+      color: var(--hero-muted);
+      margin: 0 0 var(--space-lg);
+      max-width: 72ch;
+      line-height: 1.55;
+    }
+
+    /* Top Navigation Anchor Bar */
+    .anchor-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--hero-border);
+    }
+    .anchor-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--hero-surface);
+      color: var(--hero-text);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid var(--hero-border);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .anchor-link:hover {
+      background: var(--hero-border);
+      border-color: var(--hero-mint);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-top: var(--accent-bar);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .kpi-card--navy { border-top: var(--navy-bar); }
+    .kpi-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-size: clamp(1.35rem, 1.15rem + 0.6vw, 1.75rem);
+      font-weight: 800;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+      margin: var(--space-xs) 0;
+    }
+    .kpi-value--mint { color: var(--secondary); }
+    .kpi-desc {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    /* Sections */
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      scroll-margin-top: var(--space-lg);
+    }
+    .section-header {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      border-bottom: 2px solid var(--outline);
+      padding-bottom: var(--space-sm);
+    }
+    .section-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--secondary);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 800;
+      color: var(--on-surface);
+      margin: 0;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+    }
+
+    /* Bento & Panels */
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .bento-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-sm);
+    }
+    .bento-card--gap { border-left: var(--error-bar); }
+    .bento-card--mint { border-left: var(--accent-bar); }
+    .bento-card--navy { border-left: var(--navy-bar); }
+
+    .card-heading {
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-md);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      line-height: 1.35;
+    }
+
+    /* Gap List */
+    .gap-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .gap-item {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      border: 1px solid var(--outline-variant);
+    }
+    .gap-item-title {
+      font-weight: 700;
+      color: var(--error);
+      font-size: 0.9375rem;
+      margin-bottom: var(--space-xs);
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .gap-item-desc {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      line-height: 1.5;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      text-align: left;
+    }
+    thead {
+      background: var(--surface-container);
+      border-bottom: 2px solid var(--outline);
+    }
+    th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      white-space: nowrap;
+    }
+    td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+      color: var(--on-surface);
+      line-height: 1.45;
+    }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: var(--surface-container); }
+    .num-cell {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Pills & Tags */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+    .pill--navy { background: var(--primary-container); color: var(--on-primary-container); }
+    .pill--mint { background: var(--secondary-container); color: var(--on-secondary-container); }
+    .pill--teal { background: var(--tertiary-container); color: var(--on-tertiary-container); }
+    .pill--warn { background: var(--warning-container); color: var(--on-warning-container); }
+    .pill--err { background: var(--error-container); color: var(--on-error-container); }
+
+    .summary-strip {
+      margin-top: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* 4 Modules Bento Grid */
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .module-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      transition: box-shadow var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+    .module-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+    .module-card--featured {
+      border-top: 4px solid var(--secondary-accent);
+    }
+    .module-card-top {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .module-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .module-index {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .module-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 0;
+    }
+    .module-list {
+      margin: 0;
+      padding-left: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      color: var(--on-surface-variant);
+      font-size: 0.9rem;
+    }
+    .module-list li strong { color: var(--on-surface); }
+    .module-guard {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      border-left: var(--accent-bar);
+      font-size: 0.85rem;
+      color: var(--on-surface);
+      line-height: 1.45;
+    }
+    .module-guard--navy { border-left: var(--navy-bar); }
+
+    /* Module 3 Stacked Visual Bar */
+    .alloc-bar-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .alloc-bar {
+      display: flex;
+      height: 36px;
+      border-radius: var(--rounded);
+      overflow: hidden;
+      border: 1px solid var(--outline);
+      gap: 2px;
+      background: var(--surface-container);
+    }
+    .alloc-seg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--on-primary);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 700;
+      transition: opacity var(--dur-micro) var(--ease-out);
+      cursor: pointer;
+      border: 0;
+      padding: 0 var(--space-xs);
+    }
+    .alloc-seg:hover { opacity: 0.88; }
+    .alloc-seg--1 { width: 18.75%; background: var(--data-1); }
+    .alloc-seg--2 { width: 37.5%; background: var(--data-2); }
+    .alloc-seg--3 { width: 18.75%; background: var(--data-3); }
+    .alloc-seg--4 { width: 12.5%; background: var(--data-4); }
+    .alloc-seg--5 { width: 12.5%; background: var(--data-5); }
+
+    .alloc-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm) var(--space-md);
+      font-size: 0.8rem;
+      color: var(--on-surface-variant);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+    .legend-dot--1 { background: var(--data-1); }
+    .legend-dot--2 { background: var(--data-2); }
+    .legend-dot--3 { background: var(--data-3); }
+    .legend-dot--4 { background: var(--data-4); }
+    .legend-dot--5 { background: var(--data-5); }
+
+    .clause-pair {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .clause-box {
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      border-top: 3px solid var(--primary);
+      font-size: 0.875rem;
+    }
+    .clause-box--mint { border-top-color: var(--secondary-accent); }
+    .clause-box h4 {
+      margin: 0 0 var(--space-xs);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .clause-box p {
+      margin: 0;
+      color: var(--on-surface-variant);
+      line-height: 1.5;
+    }
+
+    /* Interactive rbh Simulator */
+    .simulator-wrapper {
+      container-type: inline-size;
+      background: var(--surface-container-low);
+      border: 2px solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-md);
+    }
+    .sim-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    @container (max-width: 760px) {
+      .sim-grid { grid-template-columns: 1fr; }
+    }
+    .sim-controls {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface);
+    }
+    .radio-stack {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .sim-choice-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .sim-choice-btn:hover {
+      background: var(--surface-container);
+    }
+    .sim-choice-btn.is-active {
+      background: var(--primary-container);
+      box-shadow: inset 0 0 0 2px var(--primary);
+    }
+    .sim-choice-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--primary);
+    }
+    .sim-choice-meta {
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+    }
+
+    .dual-input-row {
+      display: flex;
+      align-items: end;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+    .slider-col {
+      flex: 1 1 220px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .number-col {
+      flex: 0 0 110px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--secondary);
+      min-height: 44px;
+      cursor: pointer;
+    }
+    .field-input {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.95rem;
+      font-weight: 600;
+      width: 100%;
+    }
+
+    /* Simulator Output Panel */
+    .sim-output {
+      background: var(--surface-container);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      border: 1px solid var(--outline);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .sim-total-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+    .sim-total-value {
+      font-family: var(--font-headline);
+      font-size: clamp(2rem, 1.6rem + 1vw, 2.6rem);
+      font-weight: 800;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .sim-breakdown-bar {
+      display: flex;
+      height: 18px;
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+      background: var(--outline-variant);
+    }
+    .sim-seg { height: 100%; transition: width var(--dur-short) var(--ease-out); }
+    .sim-seg--m2 { background: var(--data-2); }
+    .sim-seg--m3p { background: var(--data-1); }
+    .sim-seg--m3r { background: var(--data-3); }
+    .sim-seg--tm { background: var(--data-4); }
+
+    .sim-rows {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      border-top: 1px solid var(--outline);
+      padding-top: var(--space-md);
+      font-size: 0.875rem;
+    }
+    .sim-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .sim-status-box {
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.85rem;
+      line-height: 1.45;
+      font-weight: 600;
+    }
+    .sim-status-box--ok {
+      background: var(--secondary-container);
+      color: var(--on-secondary-container);
+      border-left: 4px solid var(--secondary);
+    }
+    .sim-status-box--warn {
+      background: var(--warning-container);
+      color: var(--on-warning-container);
+      border-left: 4px solid var(--warning);
+    }
+    .sim-status-box--err {
+      background: var(--error-container);
+      color: var(--on-error-container);
+      border-left: 4px solid var(--error);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--outline);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover { background: var(--surface-container-high); }
+    .btn--primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn--primary:hover {
+      background: var(--hero-surface);
+    }
+    .btn--active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Section 04: Redlines Filter Bar & Cards */
+    .redlines-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-md);
+    }
+    .search-box {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      min-width: 220px;
+    }
+    .view-toggle {
+      display: inline-flex;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      overflow: hidden;
+      background: var(--surface-container);
+    }
+    .view-toggle .btn {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+    .view-toggle .btn.btn--active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .redlines-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .redline-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-top: 3px solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .redline-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .redline-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--secondary);
+      background: var(--secondary-container);
+      padding: 0.2rem 0.5rem;
+      border-radius: var(--rounded-sm);
+      flex-shrink: 0;
+    }
+    .redline-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      margin: 0;
+      line-height: 1.35;
+    }
+    .redline-block {
+      font-size: 0.85rem;
+      line-height: 1.5;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-sm);
+    }
+    .redline-block--efl {
+      background: var(--error-container);
+      color: var(--on-error-container);
+    }
+    .redline-block--our {
+      background: var(--secondary-container);
+      color: var(--on-secondary-container);
+    }
+    .redline-block--rationale {
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+    }
+    .redline-block-label {
+      display: block;
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 2px;
+    }
+
+    /* Section 05: ClickUp Stepper */
+    .stepper-wrap {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .steps-rail {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .step-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      text-align: left;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .step-btn:hover { background: var(--surface-container-high); }
+    .step-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .step-btn-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      opacity: 0.85;
+    }
+    .step-btn-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .step-detail-panel {
+      background: var(--surface-container);
+      border-left: 4px solid var(--secondary-accent);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .step-detail-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .step-nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    /* Conclusion Callout & Footer */
+    .conclusion-banner {
+      background: var(--hero-bg);
+      color: var(--hero-text);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg) var(--space-xl);
+      border-left: 6px solid var(--hero-mint);
+      box-shadow: var(--shadow-md);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.55;
+    }
+    .conclusion-banner strong { color: var(--hero-mint); }
+
+    .site-footer {
+      background: var(--surface-container-low);
+      border-top: 1px solid var(--outline);
+      padding: var(--space-lg);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-align: center;
+    }
+
+    .empty-state {
+      background: var(--surface-container-low);
+      border: 1px dashed var(--outline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      text-align: center;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 900px) {
+      .two-col-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .hero-band { padding: var(--space-lg) var(--space-md); }
+      .page-grid { padding: var(--space-lg) var(--space-md); gap: var(--space-lg); }
+      .anchor-nav { gap: var(--space-xs); }
+      .anchor-link { width: 100%; justify-content: flex-start; }
+      .redlines-toolbar { flex-direction: column; align-items: stretch; }
+      .toolbar-right { flex-direction: column; align-items: stretch; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HERO / NAGŁÓWEK -->
+  <header class="hero-band">
+    <div class="container">
+      <div class="hero-badges">
+        <span class="hero-badge">
+          <i data-lucide="shield-check" aria-hidden="true"></i>
+          EFL Leasing · Grupa Crédit Agricole · DORA
+        </span>
+        <span class="hero-badge hero-badge--mint">
+          <i data-lucide="clock" aria-hidden="true"></i>
+          Okno robocze SLA: pn.–pt. 8:00–16:00
+        </span>
+        <span class="hero-badge">
+          <i data-lucide="calculator" aria-hidden="true"></i>
+          Budżetowanie: wyłącznie rbh
+        </span>
+      </div>
+
+      <h1 class="hero-title">Analiza Załącznika Bezpieczeństwa i Architektura 4 Modułów Usługowych EFL — do użytku wewnętrznego</h1>
+      <p class="hero-subtitle">Skonsolidowana specyfikacja techniczno-prawna oraz matryca 12 zastrzeżeń dotyczących załącznika bezpieczeństwa. Analiza budżetowa i operacyjna wyrażona wyłącznie w roboczogodzinach (rbh).</p>
+
+      <nav class="anchor-nav" aria-label="Nawigacja po sekcjach dokumentu">
+        <a class="anchor-link" href="#sekcja-01">1. Skala i Kontekst (9 środowisk)</a>
+        <a class="anchor-link" href="#sekcja-02">2. Architektura 4 Modułów</a>
+        <a class="anchor-link" href="#sekcja-03">3. Moduł 3 i Symulator rbh</a>
+        <a class="anchor-link" href="#sekcja-04">4. Matryca 12 Zastrzeżeń (Redlines)</a>
+        <a class="anchor-link" href="#sekcja-05">5. Bramka ClickUp i Wdrożenie</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-grid">
+
+    <!-- 4 KARTY KPI -->
+    <section aria-label="Kluczowe wskaźniki modelu">
+      <div class="kpi-grid">
+        <article class="kpi-card kpi-card--navy">
+          <div class="kpi-label">
+            <span>Skala Infrastruktury</span>
+            <i data-lucide="server" aria-hidden="true"></i>
+          </div>
+          <div class="kpi-value">3 portale / 9 środowisk</div>
+          <p class="kpi-desc">efl.pl, eflfinance.pl, multisite ap.efl.pl + eflturbo.pl DNS/SSL, pipeline'y CI/CD.</p>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-label">
+            <span>Pula Planowa CMS (Moduł 3)</span>
+            <i data-lucide="layers" aria-hidden="true"></i>
+          </div>
+          <div class="kpi-value kpi-value--mint">16 rbh / mc</div>
+          <p class="kpi-desc">zryczałtowany pakiet planowy + opcjonalny Retainer gotowości SLA 8 rbh/mc.</p>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-label">
+            <span>Drobny Rozwój (Moduł 2)</span>
+            <i data-lucide="sparkles" aria-hidden="true"></i>
+          </div>
+          <div class="kpi-value kpi-value--mint">8h / mc</div>
+          <p class="kpi-desc">gwarantowane wsparcie marketingu, odnawialne co miesiąc, ścisłe wyłączenie podatności.</p>
+        </article>
+
+        <article class="kpi-card kpi-card--navy">
+          <div class="kpi-label">
+            <span>Matryca Redlines</span>
+            <i data-lucide="file-warning" aria-hidden="true"></i>
+          </div>
+          <div class="kpi-value">12 zastrzeżeń</div>
+          <p class="kpi-desc">ochrona przed karami CVSS, nielimitowaną odpowiedzialnością i darmowym łataniem luk.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SEKCJA 01 · DIAGNOZA I ZAKRES EKOSYSTEMU -->
+    <section id="sekcja-01" class="section-block">
+      <div class="section-header">
+        <span class="section-kicker">Sekcja 01 · Diagnoza i Zakres Ekosystemu</span>
+        <h2 class="section-title">Rozjazd Umowy Ramowej nr 216/2019 z realiami technologicznymi i DORA</h2>
+      </div>
+
+      <div class="two-col-grid">
+        <!-- Panel lewy -->
+        <div class="bento-card bento-card--gap">
+          <h3 class="card-heading">
+            <i data-lucide="alert-triangle" aria-hidden="true"></i>
+            Luki historycznego modelu (2019) — Źródła deficytu operacyjnego i ryzyka
+          </h3>
+          <ul class="gap-list">
+            <li class="gap-item">
+              <div class="gap-item-title">1. Niejednoznaczne pojęcie „aktualizacji”</div>
+              <p class="gap-item-desc">Brak rozgraniczenia między administracyjnymi aktualizacjami serwera (Linux, PHP, MySQL) a utrzymaniem warstwy aplikacji CMS WordPress, motywów dedykowanych i wtyczek firm trzecich.</p>
+            </li>
+            <li class="gap-item">
+              <div class="gap-item-title">2. Brak rozdziału SLA serwerowego od CMS</div>
+              <p class="gap-item-desc">Zdarzenie prewencyjnego wyłączenia serwisów produkcyjnych na polecenie struktur bezpieczeństwa Klienta pokazało konieczność kontraktowego rozdzielenia dostępności infrastruktury od obsługi podatności aplikacji.</p>
+            </li>
+            <li class="gap-item">
+              <div class="gap-item-title">3. Niezdefiniowane roboczogodziny</div>
+              <p class="gap-item-desc">Korporacyjny szablon posługiwał się nierealistycznymi „godzinami zegarowymi” 24/7 zamiast uregulowanego okna roboczego agencji (pon.–pt. 8:00–16:00) oraz jednostki rozliczeniowej rbh.</p>
+            </li>
+            <li class="gap-item">
+              <div class="gap-item-title">4. Rozmywanie puli 8h marketingu przez audyty</div>
+              <p class="gap-item-desc">Brak wyodrębnionego budżetu bezpieczeństwa powodował, że zgłoszenia CERT i rekomendacje audytorów IT uszczuplały godziny przeznaczone na bieżące cele marketingowe.</p>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Panel prawy -->
+        <div class="bento-card bento-card--mint">
+          <h3 class="card-heading">
+            <i data-lucide="network" aria-hidden="true"></i>
+            Stan faktyczny ekosystemu (2026) — Zamknięta lista 9 środowisk i potoki CI/CD
+          </h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Portal / Zasób</th>
+                  <th>Środowiska</th>
+                  <th>Zakres wsparcia i uwagi techniczne</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>efl.pl</strong><br><span class="pill pill--navy">EFL WWW</span></td>
+                  <td>
+                    <span class="pill pill--mint">PROD</span>
+                    <span class="pill pill--teal">STAGE</span>
+                    <span class="pill pill--navy">DEV</span>
+                  </td>
+                  <td>3 instancje (<code>efl.pl</code>, <code>efl.testuj.org.pl</code>, <code>dev.efl.testuj.org.pl</code>) · Hosting, monitoring 24/7, backup 30 dni, potok CI/CD (plus wgląd archiwalny <code>new.efl.testuj.org.pl</code>).</td>
+                </tr>
+                <tr>
+                  <td><strong>eflfinance.pl</strong><br><span class="pill pill--navy">EFL Finance</span></td>
+                  <td>
+                    <span class="pill pill--mint">PROD</span>
+                    <span class="pill pill--teal">STAGE</span>
+                    <span class="pill pill--navy">DEV</span>
+                  </td>
+                  <td>3 instancje produktowe Finance · Hosting, monitoring 24/7, dobowy backup z retencją 30 dni, potok CI/CD.</td>
+                </tr>
+                <tr>
+                  <td><strong>ap.efl.pl</strong><br><span class="pill pill--teal">Multisite AP</span></td>
+                  <td>
+                    <span class="pill pill--mint">PROD</span>
+                    <span class="pill pill--teal">STAGE</span>
+                    <span class="pill pill--navy">DEV</span>
+                  </td>
+                  <td>3 instancje sieci Autoryzowanych Przedstawicieli (Multisite) · Wysoka dostępność, backup 30 dni, wdrożenia przez potok CI/CD.</td>
+                </tr>
+                <tr>
+                  <td><strong>eflturbo.pl</strong><br><span class="pill pill--warn">Domena / SSL</span></td>
+                  <td><span class="pill pill--warn">DNS / SSL</span></td>
+                  <td>Wyłącznie obsługa rekordu DNS oraz ważności certyfikatu SSL — <strong>bez serwera, hostingu i kopii zapasowych</strong>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="summary-strip">
+            <i data-lucide="check-circle-2" aria-hidden="true"></i>
+            <span>Łącznie: 3 portale CMS, 9 instancji środowiskowych (PROD / STAGE / DEV) + 1 obsługa DNS/SSL (eflturbo.pl). Nowe środowisko poza zamkniętym katalogiem wymaga odrębnej wyceny.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKCJA 02 · NOWA STRUKTURA KONTRAKTOWA (ARCHITEKTURA 4 MODUŁÓW USŁUGOWYCH) -->
+    <section id="sekcja-02" class="section-block">
+      <div class="section-header">
+        <span class="section-kicker">Sekcja 02 · Nowa Struktura Kontraktowa</span>
+        <h2 class="section-title">Architektura 4 Modułów Usługowych</h2>
+      </div>
+
+      <div class="modules-grid">
+        <!-- Moduł 1 -->
+        <article class="module-card">
+          <div class="module-card-top">
+            <div class="module-header-row">
+              <span class="module-index">Moduł 01</span>
+              <span class="pill pill--navy">Stały ryczałt miesięczny</span>
+            </div>
+            <h3 class="module-title">Moduł 1: Hosting i Infrastruktura Serwerowa</h3>
+            <ul class="module-list">
+              <li><strong>Polskie centrum danych (EOG):</strong> certyfikowana kolokacja w Polsce, gwarantowane zasilanie i łącza.</li>
+              <li><strong>Monitoring 24/7/365 i SLA serwerowe:</strong> reakcja na awarię krytyczną maszyny do <strong>1h</strong> w oknie roboczym (do <strong>4h</strong> poza oknem).</li>
+              <li><strong>Backup i bezpieczeństwo transmisji:</strong> dobowe kopie zapasowe baz danych (retencja <strong>30 dni</strong>) oraz plików, odnawianie certyfikatów SSL.</li>
+              <li><strong>Administracja i CI/CD:</strong> aktualizacje systemowe OS / Linux / PHP / MySQL w cenie ryczałtu oraz utrzymanie potoków CI/CD dla <strong>9 środowisk</strong>.</li>
+            </ul>
+          </div>
+          <div class="module-guard module-guard--navy">
+            <strong>Klauzula braku Modułu 3:</strong> Brak wykupienia Modułu 3 ogranicza odpowiedzialność Wykonawcy wyłącznie do dostępności serwerów i zwalnia go z odpowiedzialności za podatności oraz stabilność warstwy aplikacji CMS WordPress.
+          </div>
+        </article>
+
+        <!-- Moduł 2 -->
+        <article class="module-card module-card--featured">
+          <div class="module-card-top">
+            <div class="module-header-row">
+              <span class="module-index">Moduł 02</span>
+              <span class="pill pill--mint">Gwarantowane 8h / mc w ryczałcie</span>
+            </div>
+            <h3 class="module-title">Moduł 2: Pula Drobnego Rozwoju</h3>
+            <ul class="module-list">
+              <li><strong>Wyłącznie dla marketingu EFL:</strong> publikacja treści, podmiany banerów, modyfikacje formularzy, drobne korekty szablonów.</li>
+              <li><strong>Cykl odnawialny bez kumulacji:</strong> pula odnawia się 1. dnia każdego miesiąca; niewykorzystane godziny nie przechodzą na kolejny okres.</li>
+              <li><strong>Kontrola przekroczeń:</strong> prace powyżej 8h/mc realizowane są w trybie Time &amp; Materials wyłącznie po uprzedniej akceptacji Klienta.</li>
+            </ul>
+          </div>
+          <div class="module-guard">
+            <strong>Ścisłe wyłączenie podatności i audytów:</strong> Z puli marketingowej bezwzględnie wyłączono obsługę podatności bezpieczeństwa, incydentów CERT oraz zaleceń audytorów IT — pełne 8h co miesiąc pozostaje chronione dla zespołu marketingu.
+          </div>
+        </article>
+
+        <!-- Moduł 3 -->
+        <article class="module-card module-card--featured">
+          <div class="module-card-top">
+            <div class="module-header-row">
+              <span class="module-index">Moduł 03</span>
+              <span class="pill pill--teal">16 rbh/mc + Retainer 8 rbh/mc + T&amp;M</span>
+            </div>
+            <h3 class="module-title">Moduł 3: Utrzymanie i Bezpieczeństwo CMS (DORA)</h3>
+            <ul class="module-list">
+              <li><strong>Pakiet Planowy (16 rbh / mc ryczałtu):</strong> comiesięczny audyt CVE, testy aktualizacji na DEV/STAGE, wdrożenie na PROD z kopią migawkową, raportowanie SLA pod DORA oraz koordynacja z IT Security.</li>
+              <li><strong>Retainer gotowości SLA (ekwiwalent 8 rbh / mc):</strong> stała rezerwacja zasobów inżynieryjnych w oknie roboczym <strong>pn.–pt. 8:00–16:00</strong> zapewniająca wiążące czasy SLA dla podatności.</li>
+              <li><strong>Pakiet Reaktywny T&amp;M:</strong> faktyczne prace naprawcze przy podatnościach zewnętrznych oraz adaptacje <em>Breaking Changes</em> rozliczane według stawek umownych.</li>
+            </ul>
+          </div>
+          <div class="module-guard">
+            <strong>Stop zegara SLA w ClickUp:</strong> Każda praca reaktywna T&amp;M wymaga akceptacji wyceny rbh — czas oczekiwania na decyzję Klienta zatrzymuje bieg terminów SLA.
+          </div>
+        </article>
+
+        <!-- Moduł 4 -->
+        <article class="module-card">
+          <div class="module-card-top">
+            <div class="module-header-row">
+              <span class="module-index">Moduł 04</span>
+              <span class="pill pill--navy">Kosztorys projektowy (rbh)</span>
+            </div>
+            <h3 class="module-title">Moduł 4: Dedykowane Projekty Rozwojowe</h3>
+            <ul class="module-list">
+              <li><strong>Zakres projektowy:</strong> budowa nowych serwisów WWW, większe przebudowy architektury oraz audyty UX/UI.</li>
+              <li><strong>Integracje systemowe:</strong> dedykowane wdrożenia technologiczne, w tym integracja Single Sign-On w standardzie <strong>SSO SAML v2</strong>.</li>
+              <li><strong>Przepływ zlecenia:</strong> Zlecenie → Specyfikacja i wycena w rbh → Formalna akceptacja → Realizacja i odbiór.</li>
+            </ul>
+          </div>
+          <div class="module-guard module-guard--navy">
+            <strong>Separacja budżetowa:</strong> Duże projekty rozwojowe nie obciążają bieżącego ryczałtu utrzymaniowego ani 8-godzinnej puli marketingowej.
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SEKCJA 03 · SPECYFIKACJA OPERACYJNA MODUŁU 3 -->
+    <section id="sekcja-03" class="section-block">
+      <div class="section-header">
+        <span class="section-kicker">Sekcja 03 · Specyfikacja Operacyjna Modułu 3</span>
+        <h2 class="section-title">Dekompozycja Pakietu Planowego 16 rbh, Matryca SLA i Symulator rbh</h2>
+      </div>
+
+      <!-- Dekompozycja 16 rbh + Tabela SLA -->
+      <div class="two-col-grid">
+        <!-- Dekompozycja Pakietu Planowego -->
+        <div class="bento-card">
+          <h3 class="card-heading">
+            <i data-lucide="pie-chart" aria-hidden="true"></i>
+            Dekompozycja Pakietu Planowego (16 rbh / mc)
+          </h3>
+
+          <div class="alloc-bar-wrap">
+            <div class="alloc-bar" role="img" aria-label="Podział 16 roboczogodzin Pakietu Planowego: Audyt CVE 3 rbh, Testy DEV/STAGE 6 rbh, Publikacja PROD 3 rbh, Raportowanie SLA 2 rbh, Koordynacja 2 rbh">
+              <div class="alloc-seg alloc-seg--1" title="Audyt CVE: 3 rbh (18,8%)">3 rbh</div>
+              <div class="alloc-seg alloc-seg--2" title="Testy DEV/STAGE: 6 rbh (37,5%)">6 rbh</div>
+              <div class="alloc-seg alloc-seg--3" title="Publikacja PROD: 3 rbh (18,8%)">3 rbh</div>
+              <div class="alloc-seg alloc-seg--4" title="Raportowanie SLA: 2 rbh (12,5%)">2</div>
+              <div class="alloc-seg alloc-seg--5" title="Koordynacja IT Security: 2 rbh (12,5%)">2</div>
+            </div>
+            <div class="alloc-legend">
+              <span class="legend-item"><span class="legend-dot legend-dot--1"></span>Audyt CVE (18,8%)</span>
+              <span class="legend-item"><span class="legend-dot legend-dot--2"></span>Testy DEV/STAGE (37,5%)</span>
+              <span class="legend-item"><span class="legend-dot legend-dot--3"></span>Publikacja PROD (18,8%)</span>
+              <span class="legend-item"><span class="legend-dot legend-dot--4"></span>Raportowanie SLA (12,5%)</span>
+              <span class="legend-item"><span class="legend-dot legend-dot--5"></span>Koordynacja (12,5%)</span>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Obszar prac planowych</th>
+                  <th>Wymiar rbh</th>
+                  <th>Udział</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Audyt aktualizacji i biuletynów CVE</strong></td>
+                  <td class="num-cell">3 rbh</td>
+                  <td class="num-cell">18,8%</td>
+                </tr>
+                <tr>
+                  <td><strong>Testy wdrożeniowe na DEV/STAGE</strong></td>
+                  <td class="num-cell">6 rbh</td>
+                  <td class="num-cell">37,5%</td>
+                </tr>
+                <tr>
+                  <td><strong>Publikacja na PROD (z kopią migawkową)</strong></td>
+                  <td class="num-cell">3 rbh</td>
+                  <td class="num-cell">18,8%</td>
+                </tr>
+                <tr>
+                  <td><strong>Raportowanie metryk SLA pod DORA</strong></td>
+                  <td class="num-cell">2 rbh</td>
+                  <td class="num-cell">12,5%</td>
+                </tr>
+                <tr>
+                  <td><strong>Koordynacja z IT Security EFL</strong></td>
+                  <td class="num-cell">2 rbh</td>
+                  <td class="num-cell">12,5%</td>
+                </tr>
+                <tr>
+                  <td><strong>Łącznie Pakiet Planowy</strong></td>
+                  <td class="num-cell">16 rbh</td>
+                  <td class="num-cell">100,0%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="clause-pair">
+            <div class="clause-box">
+              <h4>Klauzula Breaking Changes</h4>
+              <p>Prace adaptacyjne dedykowanego motywu powyżej limitu 16 rbh, wynikające ze zmian niekompatybilnych wstecz w zewnętrznych wtyczkach lub rdzeniu WP, podlegają wycenie i zatwierdzeniu w trybie T&amp;M.</p>
+            </div>
+            <div class="clause-box clause-box--mint">
+              <h4>Zasada Zero-Day</h4>
+              <p>Przy braku oficjalnej łatki od producenta wtyczki Wykonawca wdraża skuteczne obejście techniczne (np. regułę WAF lub blokadę funkcji), co spełnia cel SLA do momentu publikacji stabilnej poprawki.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reżim Godzin Roboczych i Czasy Reakcji SLA -->
+        <div class="bento-card bento-card--navy">
+          <h3 class="card-heading">
+            <i data-lucide="gauge" aria-hidden="true"></i>
+            Reżim Godzin Roboczych i Czasy Reakcji SLA (pkt 10.6)
+          </h3>
+          <p class="kpi-desc" style="margin-bottom: var(--space-md);">Wszelkie terminy SLA w warstwie aplikacyjnej CMS liczone są wyłącznie w oknie roboczym <strong>poniedziałek–piątek 8:00–16:00</strong> (z wyłączeniem dni ustawowo wolnych od pracy w RP).</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kategoria / Wariant</th>
+                  <th>Okno robocze</th>
+                  <th>Podjęcie</th>
+                  <th>Obejście / Naprawa</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Krytyczne (CVSS 9.0–10.0)</strong><br><span class="pill pill--mint">Z Retainerem 8 rbh/mc</span></td>
+                  <td class="num-cell">pn.–pt. 8:00–16:00</td>
+                  <td class="num-cell">do 4h rob.</td>
+                  <td>Obejście: <strong>do 32h rob.</strong><br>Naprawa: <strong>do 48h rob. od wydania łatki</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>Wysokie (CVSS 7.0–8.9)</strong><br><span class="pill pill--mint">Z Retainerem 8 rbh/mc</span></td>
+                  <td class="num-cell">pn.–pt. 8:00–16:00</td>
+                  <td class="num-cell">1 dzień rob.</td>
+                  <td>Obejście: <strong>10 dni rob.</strong><br>Naprawa: <strong>30 dni kal.</strong> (gdy dostępna łatka)</td>
+                </tr>
+                <tr>
+                  <td><strong>Standardowe (CVSS 0.1–6.9)</strong><br><span class="pill pill--teal">Średnie 4.0–6.9 / Niskie 0.1–3.9</span></td>
+                  <td class="num-cell">pn.–pt. 8:00–16:00</td>
+                  <td class="num-cell">3–5 dni rob.</td>
+                  <td>Obejście: <strong>30–60 dni rob.</strong><br>Naprawa: planowane wydanie (do 180 dni)</td>
+                </tr>
+                <tr>
+                  <td><strong>Tryb Best-Effort</strong><br><span class="pill pill--warn">Bez Retainera SLA</span></td>
+                  <td class="num-cell">pn.–pt. 8:00–16:00</td>
+                  <td class="num-cell">Wg dostępności</td>
+                  <td><strong>Brak gwarancji czasowych SLA.</strong> Rozliczenie według stawki umownej T&amp;M dla trybu pilnego.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="summary-strip" style="margin-top: var(--space-md);">
+            <i data-lucide="info" aria-hidden="true"></i>
+            <span>Retainer gotowości SLA (ekwiwalent 8 rbh/mc) gwarantuje stałą rezerwację zasobów i nadzór nad biuletynami CVE; faktyczne prace naprawcze rozliczane są w trybie Time &amp; Materials.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERAKTYWNY SYMULATOR KONFIGURACJI MODUŁÓW (rbh) -->
+      <div class="simulator-wrapper" aria-label="Interaktywny symulator konfiguracji modułów rbh">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-md); margin-bottom: var(--space-lg);">
+          <div>
+            <span class="section-kicker">Narzędzie planowania budżetu rbh</span>
+            <h3 class="card-heading" style="margin: var(--space-xs) 0 0;">Interaktywny Symulator Konfiguracji Modułów (rbh)</h3>
+          </div>
+          <button type="button" class="btn" onclick="resetSimulator()">
+            <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+            Przywróć wariant rekomendowany (32 rbh/mc)
+          </button>
+        </div>
+
+        <div class="sim-grid">
+          <!-- Lewa kolumna: sterowanie -->
+          <div class="sim-controls">
+            <div class="control-group">
+              <span class="control-label">1. Wybierz wariant Modułu 3 (Utrzymanie i Bezpieczeństwo CMS)</span>
+              <div class="radio-stack">
+                <button type="button" id="btn-m3-retainer" class="sim-choice-btn is-active" onclick="setMod3Variant('retainer')">
+                  <span class="sim-choice-title">Z Retainerem SLA</span>
+                  <span class="sim-choice-meta">16 + 8 = 24 rbh / mc</span>
+                </button>
+                <button type="button" id="btn-m3-besteffort" class="sim-choice-btn" onclick="setMod3Variant('besteffort')">
+                  <span class="sim-choice-title">Tryb Best-Effort</span>
+                  <span class="sim-choice-meta">16 + 0 = 16 rbh / mc</span>
+                </button>
+                <button type="button" id="btn-m3-none" class="sim-choice-btn" onclick="setMod3Variant('none')">
+                  <span class="sim-choice-title">Brak Modułu 3</span>
+                  <span class="sim-choice-meta">0 rbh / mc (tylko hosting)</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">2. Moduł 2 — Pula Drobnego Rozwoju dla Marketingu</span>
+              <div class="radio-stack">
+                <button type="button" id="btn-m2-on" class="sim-choice-btn is-active" onclick="setMod2Hours(8)">
+                  <span class="sim-choice-title">Pula gwarantowana aktywna</span>
+                  <span class="sim-choice-meta">8 rbh / mc (chronione)</span>
+                </button>
+                <button type="button" id="btn-m2-off" class="sim-choice-btn" onclick="setMod2Hours(0)">
+                  <span class="sim-choice-title">Bez puli marketingowej</span>
+                  <span class="sim-choice-meta">0 rbh / mc</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="dual-input-row">
+                <div class="slider-col">
+                  <label class="control-label" for="slider-tm">3. Opcjonalna rezerwa prac reaktywnych T&amp;M / Breaking Changes (rbh/mc)</label>
+                  <input type="range" id="slider-tm" min="0" max="16" step="1" value="0" oninput="syncTmFromSlider(this.value)">
+                </div>
+                <div class="number-col">
+                  <label class="control-label" for="input-tm">Wartość (rbh)</label>
+                  <input type="number" id="input-tm" class="field-input" min="0" max="16" step="1" value="0" oninput="syncTmFromNumber(this.value)">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Prawa kolumna: wynik dynamiczny -->
+          <div class="sim-output" aria-live="polite">
+            <div>
+              <div class="sim-total-label">Łączny miesięczny wolumen roboczogodzin</div>
+              <div class="sim-total-value" id="sim-total-rbh">32 rbh / mc</div>
+              <div class="kpi-desc" id="sim-ryczalt-note">+ stały ryczałt bazowy za Moduł 1 (Hosting 9 środowisk)</div>
+            </div>
+
+            <div class="sim-breakdown-bar" aria-hidden="true">
+              <div class="sim-seg sim-seg--m2" id="seg-m2" style="width: 25%;"></div>
+              <div class="sim-seg sim-seg--m3p" id="seg-m3p" style="width: 50%;"></div>
+              <div class="sim-seg sim-seg--m3r" id="seg-m3r" style="width: 25%;"></div>
+              <div class="sim-seg sim-seg--tm" id="seg-tm" style="width: 0%;"></div>
+            </div>
+
+            <div class="sim-rows">
+              <div class="sim-row">
+                <span>Moduł 1 (Hosting 9 środowisk)</span>
+                <span class="pill pill--navy">Stały ryczałt</span>
+              </div>
+              <div class="sim-row">
+                <span>Moduł 2 (Pula Marketingu)</span>
+                <strong class="num-cell" id="out-m2">8 rbh / mc</strong>
+              </div>
+              <div class="sim-row">
+                <span>Moduł 3 — Pakiet Planowy (DORA)</span>
+                <strong class="num-cell" id="out-m3p">16 rbh / mc</strong>
+              </div>
+              <div class="sim-row">
+                <span>Moduł 3 — Retainer gotowości SLA</span>
+                <strong class="num-cell" id="out-m3r">8 rbh / mc</strong>
+              </div>
+              <div class="sim-row">
+                <span>Rezerwa T&amp;M (podatności / adaptacje)</span>
+                <strong class="num-cell" id="out-tm">0 rbh / mc</strong>
+              </div>
+            </div>
+
+            <div id="sim-sla-status" class="sim-status-box sim-status-box--ok">
+              Pełna gwarancja SLA (pn.–pt. 8:00–16:00): reakcja CVSS 9.0–10 do 4h rob., obejście do 32h rob., naprawa do 48h rob. po wydaniu łatki.
+            </div>
+            <div id="sim-mkt-status" class="kpi-desc" style="font-weight: 600;">
+              Ochrona budżetu marketingu: pełne 8 rbh/mc zabezpieczone przed zadaniami CERT i audytami.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKCJA 04 · STANOWISKO NEGOCJACYJNE (MATRYCA 12 ZASTRZEŻEŃ / REDLINES) -->
+    <section id="sekcja-04" class="section-block">
+      <div class="section-header">
+        <span class="section-kicker">Sekcja 04 · Stanowisko Negocjacyjne (Redlines)</span>
+        <h2 class="section-title">Matryca 12 Zastrzeżeń do Załącznika Bezpieczeństwa</h2>
+      </div>
+
+      <div class="redlines-toolbar">
+        <div class="filter-group" role="group" aria-label="Filtruj zastrzeżenia według kategorii">
+          <button type="button" id="filter-all" class="btn btn--active" onclick="setRedlineFilter('all')">Wszystkie (12)</button>
+          <button type="button" id="filter-legal" class="btn" onclick="setRedlineFilter('legal')">Prawne i Odpowiedzialność (4)</button>
+          <button type="button" id="filter-sla" class="btn" onclick="setRedlineFilter('sla')">SLA i Podatności (4)</button>
+          <button type="button" id="filter-infra" class="btn" onclick="setRedlineFilter('infra')">Infrastruktura i IP (4)</button>
+        </div>
+
+        <div class="toolbar-right">
+          <div class="search-box">
+            <label class="control-label" for="redline-search">Szukaj w matrycy</label>
+            <input type="text" id="redline-search" class="field-input" placeholder="Np. CVSS, Escrow, VPN…" oninput="setRedlineSearch(this.value)">
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: var(--space-xs);">
+            <span class="control-label">Widok matrycy</span>
+            <div class="view-toggle" role="group" aria-label="Przełącznik widoku matrycy">
+              <button type="button" id="view-cards" class="btn btn--active" onclick="setRedlineView('cards')">Karty Bento</button>
+              <button type="button" id="view-table" class="btn" onclick="setRedlineView('table')">Tabela Zbiorcza</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="redlines-cards-container" class="redlines-grid"></div>
+
+      <div id="redlines-table-container" class="table-wrap hidden">
+        <table>
+          <thead>
+            <tr>
+              <th>Nr</th>
+              <th>Kategoria</th>
+              <th>Obszar zastrzeżenia</th>
+              <th>Wymóg wzorca EFL (ryzyko)</th>
+              <th>Stanowisko / Redline Wykonawcy</th>
+            </tr>
+          </thead>
+          <tbody id="redlines-table-body"></tbody>
+        </table>
+      </div>
+
+      <div id="redlines-empty" class="empty-state hidden">
+        <p style="margin: 0; font-weight: 600;">Brak zastrzeżeń pasujących do wybranego filtra i wpisanej frazy.</p>
+        <button type="button" class="btn btn--primary" onclick="resetRedlineFilters()">Pokaż wszystkie 12 zastrzeżeń</button>
+      </div>
+    </section>
+
+    <!-- SEKCJA 05 · BRAMKA OPERACYJNA I STRATEGIA KONTRAKTOWA -->
+    <section id="sekcja-05" class="section-block">
+      <div class="section-header">
+        <span class="section-kicker">Sekcja 05 · Bramka Operacyjna i Strategia Kontraktowa</span>
+        <h2 class="section-title">Procedura ClickUp, Klauzula Nadrzędna i Warunki Wdrożenia</h2>
+      </div>
+
+      <!-- Interaktywny schemat kroków w ClickUp -->
+      <div class="stepper-wrap" aria-label="Interaktywny schemat procedury ClickUp">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+          <h3 class="card-heading" style="margin: 0;">
+            <i data-lucide="git-branch" aria-hidden="true"></i>
+            Interaktywny przepływ zgłoszenia i bramka kosztowa w ClickUp (5 kroków)
+          </h3>
+          <span class="pill pill--mint">Zatrzymanie zegara SLA na etapie wyceny</span>
+        </div>
+
+        <div class="steps-rail" role="tablist" aria-label="Kroki procedury ClickUp">
+          <button type="button" id="step-tab-0" class="step-btn is-active" onclick="selectClickUpStep(0)">
+            <span class="step-btn-num">KROK 01</span>
+            <span class="step-btn-title">Rejestracja 8:00–16:00 i weryfikacja</span>
+          </button>
+          <button type="button" id="step-tab-1" class="step-btn" onclick="selectClickUpStep(1)">
+            <span class="step-btn-num">KROK 02</span>
+            <span class="step-btn-title">Triaging i kwalifikacja modułu</span>
+          </button>
+          <button type="button" id="step-tab-2" class="step-btn" onclick="selectClickUpStep(2)">
+            <span class="step-btn-num">KROK 03</span>
+            <span class="step-btn-title">Bramka kosztowa rbh i pauza SLA</span>
+          </button>
+          <button type="button" id="step-tab-3" class="step-btn" onclick="selectClickUpStep(3)">
+            <span class="step-btn-num">KROK 04</span>
+            <span class="step-btn-title">Realizacja DEV/STAGE → PROD</span>
+          </button>
+          <button type="button" id="step-tab-4" class="step-btn" onclick="selectClickUpStep(4)">
+            <span class="step-btn-num">KROK 05</span>
+            <span class="step-btn-title">Odbiór i raport SLA (DORA)</span>
+          </button>
+        </div>
+
+        <div class="step-detail-panel" aria-live="polite">
+          <div class="step-detail-meta">
+            <span class="pill pill--navy" id="step-detail-badge">KROK 01 / 05</span>
+            <span class="pill pill--teal" id="step-detail-status">Status ClickUp: Nowe zgłoszenie</span>
+            <span class="pill pill--mint" id="step-detail-sla">Zegar SLA: Weryfikacja wpływu</span>
+          </div>
+          <h4 id="step-detail-title" style="margin: 0; font-size: 1.1rem; color: var(--primary);">Krok 01: Rejestracja w oknie 8:00–16:00 i weryfikacja wpływu na produkcji</h4>
+          <p id="step-detail-desc" style="margin: 0; color: var(--on-surface); line-height: 1.55;">Wszystkie zgłoszenia serwisowe, błędy oraz alerty podatności trafiają do dedykowanego formularza ClickUp z kompletem danych (URL, opis, kroki odtworzenia, zrzut ekranu). Zgłoszenia wpływające poza oknem 8:00–16:00 podejmowane są od godziny 8:00 najbliższego dnia roboczego. Zegar SLA startuje dopiero po potwierdzeniu przez Wykonawcę występowania podatności w środowisku produkcyjnym.</p>
+          <div class="step-nav-row">
+            <button type="button" id="btn-step-prev" class="btn" onclick="stepClickUp(-1)" disabled>Poprzedni krok</button>
+            <button type="button" id="btn-step-next" class="btn btn--primary" onclick="stepClickUp(1)">Następny krok</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Override Clause & Podsumowanie rozliczeniowe -->
+      <div class="two-col-grid">
+        <div class="bento-card bento-card--navy">
+          <h3 class="card-heading">
+            <i data-lucide="scale" aria-hidden="true"></i>
+            Klauzula Nadrzędna (Override Clause) i Podział na 2 Akty Prawne
+          </h3>
+          <p style="margin: 0 0 var(--space-md); color: var(--on-surface-variant);">W przypadku jakiejkolwiek rozbieżności lub sprzeczności pomiędzy korporacyjnym wzorcem Załącznika Bezpieczeństwa Grupy Crédit Agricole a ustaleniami dla publicznych serwisów WWW, <strong>bezwzględne pierwszeństwo mają postanowienia Umowy Ramowej nr 216/2019 oraz Aneksu Hostingowego</strong>.</p>
+          <ul class="module-list">
+            <li><strong>Dokument 1 — Aneks Hostingowy i Utrzymaniowy (operacyjny):</strong> reguluje współpracę z marketingiem, architekturę 4 modułów, zamknięty katalog 9 środowisk, SLA w oknie 8:00–16:00 oraz procedurę ClickUp.</li>
+            <li><strong>Dokument 2 — Załącznik Bezpieczeństwa (Redlines):</strong> pełny wzorzec korporacyjny z naniesionymi wykreśleniami nieadekwatnych wymogów bankowych oraz komentarzami negocjacyjnymi dla Departamentu Prawnego i Compliance EFL.</li>
+          </ul>
+        </div>
+
+        <div class="bento-card bento-card--mint">
+          <h3 class="card-heading">
+            <i data-lucide="file-check-2" aria-hidden="true"></i>
+            Podsumowanie warunków rozliczeniowych (wyłącznie rbh i ryczałt)
+          </h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Komponent usługowy</th>
+                  <th>Model rozliczeń</th>
+                  <th>Jednostka / Reżim</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Moduł 1: Hosting 9 środowisk</strong></td>
+                  <td>Stały ryczałt miesięczny</td>
+                  <td class="num-cell">Monitoring 24/7, backup 30 dni</td>
+                </tr>
+                <tr>
+                  <td><strong>Moduł 2: Pula Marketingu</strong></td>
+                  <td>Ryczałt gwarantowany</td>
+                  <td class="num-cell">8 rbh / mc (bez kumulacji)</td>
+                </tr>
+                <tr>
+                  <td><strong>Moduł 3: Pakiet Planowy CMS</strong></td>
+                  <td>Stały ryczałt miesięczny</td>
+                  <td class="num-cell">16 rbh / mc (reżim DORA)</td>
+                </tr>
+                <tr>
+                  <td><strong>Moduł 3: Gotowość SLA (opcja)</strong></td>
+                  <td>Retainer miesięczny</td>
+                  <td class="num-cell">Ekwiwalent 8 rbh / mc</td>
+                </tr>
+                <tr>
+                  <td><strong>Prace reaktywne i Moduł 4</strong></td>
+                  <td>Time &amp; Materials / Kosztorys</td>
+                  <td class="num-cell">Stawki umowne rbh (po akceptacji)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wniosek strategiczny -->
+      <div class="conclusion-banner">
+        <strong>Wniosek:</strong> Rozbicie usług na 4 niezależne moduły dostarcza merytoryczną podkładkę budżetową wobec audytu wewnętrznego i dyrekcji finansowej, jednocześnie eliminując bezpłatne łatania podatności z budżetu hostingu.
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    Źródła: wewnętrzne opracowania | Okno robocze SLA: poniedziałek–piątek 8:00–16:00 · Jednostka rozliczeniowa: rbh
+  </footer>
+
+  <api-shim></api-shim>
+  <script>
+    const REDLINES_DATA = [
+      {
+        id: 1,
+        category: `sla`,
+        categoryLabel: `SLA i Podatności`,
+        title: `Finansowanie podatności i zaleceń poaudytowych`,
+        eflText: `Obowiązek bezpłatnego wdrażania zaleceń audytorskich oraz naprawy podatności w ramach podstawowej opłaty hostingowej lub utrzymaniowej.`,
+        ourText: `Wyłączenie darmowego łatania luk z budżetu hostingu. Prace prewencyjne realizowane są w Pakiecie Planowym (16 rbh/mc), a zalecenia poaudytowe i naprawy podatności zewnętrznych rozliczane są w trybie T&M po akceptacji wyceny.`,
+        rationale: `Chroni budżet marketingowy (8h/mc) oraz zapobiega nieograniczonemu obciążeniu agencji kosztami nieprzewidzianych audytów zewnętrznych.`
+      },
+      {
+        id: 2,
+        category: `sla`,
+        categoryLabel: `SLA i Podatności`,
+        title: `Gwarancja open source (Zero-Day) i start biegu SLA`,
+        eflText: `Gwarancja braku znanych i nieznanych luk w oprogramowaniu; start zegara SLA od momentu wysłania wiadomości e-mail przez Klienta.`,
+        ourText: `Brak gwarancji braku podatności Zero-Day dla otwartego CMS WordPress i wtyczek stron trzecich. Zegar SLA startuje dopiero po potwierdzeniu podatności na produkcji i zatrzymuje się na czas akceptacji wyceny w ClickUp. Przy braku łatki: obejście WAF.`,
+        rationale: `Wykonawca nie jest twórcą globalnych wtyczek WP i nie może odpowiadać za błędy zewnętrznych autorów ani czas oczekiwania na decyzję biznesową.`
+      },
+      {
+        id: 3,
+        category: `legal`,
+        categoryLabel: `Prawne i Odpowiedzialność`,
+        title: `Kary umowne i błąd logiczny skali CVSS`,
+        eflText: `Kary dzienne liczone od skali ROCZNEJ (1%/dzień krytyczne, 0,5% wysokie, 0,3% średnie), błędny przedział CVSS 0.1–6.9 jako „Średnia” oraz pokrywanie kosztów przestoju.`,
+        ourText: `Całkowite wykreślenie kar dziennych za opóźnienia w naprawie podatności open source oraz wykreślenie obowiązku pokrywania kosztów niedostępności. Łączny miesięczny limit wszelkich kar do 20% miesięcznego ryczałtu za hosting danego serwisu.`,
+        rationale: `Błąd skali CVSS obejmujący nawet luki Niskie (0.1–3.9) oraz kary liczone od skali rocznej mogły przewyższyć wielomiesięczny przychód agencji.`
+      },
+      {
+        id: 4,
+        category: `infra`,
+        categoryLabel: `Infrastruktura i IP`,
+        title: `Certyfikaty i wymogi bankowe (ISO, SOC, AI Act, KSC)`,
+        eflText: `Wymóg bezpośrednich certyfikatów ISO 27001, SOC-2, PCI-DSS dla agencji, certyfikatów CISSP/CISM/CISA dla deweloperów, norm ANSSI, budowy SOC, polisy cyber, AI Act i art. 8f KSC.`,
+        ourText: `Wymóg ISO/IEC 27001 spełniany na poziomie certyfikowanego centrum danych w Polsce (EOG). Wyłączenie PCI-DSS (brak kart), AI Act (brak systemów AI), art. 8f KSC, budowy SOC, polisy cyber (zastąpiona OC) i CISSP dla programistów PHP/WP.`,
+        rationale: `Wzorzec bankowy dla systemów transakcyjnych SaaS jest rażąco nieproporcjonalny wobec agencji obsługującej publiczne portale WWW.`
+      },
+      {
+        id: 5,
+        category: `sla`,
+        categoryLabel: `SLA i Podatności`,
+        title: `Pentesty, retesty i audyty kodu`,
+        eflText: `Sztywny termin 5 dni roboczych na dostarczenie raportu podsumowującego po retestach oraz nieprecyzyjny rozdział kosztów testów i poprawek.`,
+        ourText: `Zewnętrzne testy penetracyjne i statyczne audyty kodu zamawia i w całości finansuje Klient. Współpraca techniczna i naprawy realizowane w ramach Pakietu lub T&M, a termin retestów ustalany indywidualnie w planie naprawczym.`,
+        rationale: `Złożoność zaleceń poaudytowych bywa bardzo zróżnicowana, dlatego sztywny 5-dniowy termin bez uzgodnionego harmonogramu jest niewykonalny.`
+      },
+      {
+        id: 6,
+        category: `legal`,
+        categoryLabel: `Prawne i Odpowiedzialność`,
+        title: `Limit odpowiedzialności (Liability Cap — 6 miesięcy ryczałtu)`,
+        eflText: `Nielimitowana odpowiedzialność odszkodowawcza na zasadach ogólnych Kodeksu Cywilnego, bez wyłączenia szkód pośrednich i utraconych korzyści.`,
+        ourText: `Wprowadzenie górnego limitu odpowiedzialności (Liability Cap) do wysokości 6-miesięcznego wynagrodzenia ryczałtowego netto za usługi hostingu faktycznie wypłaconego przed zdarzeniem oraz całkowite wyłączenie lucrum cessans (poza winą umyślną).`,
+        rationale: `Kluczowa klauzula chroniąca byt agencji przed nieproporcjonalnymi roszczeniami np. o utracone leady leasingowe.`
+      },
+      {
+        id: 7,
+        category: `sla`,
+        categoryLabel: `SLA i Podatności`,
+        title: `Incydenty P2/P3, ruch botów i komunikacja techniczna`,
+        eflText: `Kwalifikowanie każdego skanowania portów i prób logowania jako incydentu P2/P3 (raportowanie w 8–16h pod rygorem kar) oraz zakaz komunikacji zewnętrznej bez zgody.`,
+        ourText: `Wyłączenie rutynowego ruchu automatycznego, skanerów oraz zablokowanych ataków słownikowych z definicji Incydentu Bezpieczeństwa. Dopuszczenie bieżącej komunikacji technicznej z podwykonawcami (JohnCube) i serwerownią w celach naprawczych.`,
+        rationale: `Publiczne strony WWW są nieustannie skanowane przez boty — brak wyłączenia generowałby codzienne fałszywe incydenty P3.`
+      },
+      {
+        id: 8,
+        category: `legal`,
+        categoryLabel: `Prawne i Odpowiedzialność`,
+        title: `Rozwiązanie umowy i procedura eskalacji`,
+        eflText: `Prawo Klienta do natychmiastowego rozwiązania umowy w przypadku braku porozumienia w Komitecie Bezpieczeństwa po audycie.`,
+        ourText: `Wykreślenie natychmiastowego wypowiedzenia z powodu braku zgody w Komitecie. Rozwiązanie wyłącznie przy rażącym, zawinionym naruszeniu, po wyczerpaniu eskalacji zarządczej i pisemnym wezwaniu z terminem min. 14 dni roboczych.`,
+        rationale: `Zapobiega nagłemu zerwaniu współpracy w wyniku sporów interpretacyjnych nad zaleceniami audytowymi.`
+      },
+      {
+        id: 9,
+        category: `infra`,
+        categoryLabel: `Infrastruktura i IP`,
+        title: `Dostęp sieciowy, VPN i interfejsy administracyjne`,
+        eflText: `Wymóg filtrowania dostępu użytkowników końcowych przez IP/VPN Klienta oraz całkowity zakaz dostępności panelu administracyjnego w sieci publicznej.`,
+        ourText: `Wyłączenie filtrowania VPN/IP dla użytkowników końcowych (serwisy są publiczne). Panel /wp-admin zabezpieczony MFA, polityką haseł min. 14 znaków i TLS 1.2/1.3; ograniczenie IP/VPN opcjonalnie na wniosek i koszt Klienta.`,
+        rationale: `Portale marketingowe EFL muszą być publicznie dostępne w Internecie, a zespół redakcyjny loguje się z różnych lokalizacji.`
+      },
+      {
+        id: 10,
+        category: `infra`,
+        categoryLabel: `Infrastruktura i IP`,
+        title: `Obowiązki serwerowni, BYOK i nośniki danych`,
+        eflText: `Wymóg szyfrowania BYOK (Bring Your Own Key) w bazie danych, natychmiastowego czyszczenia rotacyjnych backupów oraz fizycznej utylizacji dysków przez agencję.`,
+        ourText: `Wyłączenie BYOK (niemożliwe w standardowym WordPress/MySQL bez przepisania architektury). Fizyczna utylizacja nośników według procedur operatora Data Center w EOG; rotacyjne backupy nadpisywane zgodnie z 30-dniowym cyklem retencji.`,
+        rationale: `Rozdziela kompetencje agencji programistycznej od fizycznego zarządzania sprzętem przez certyfikowane Data Center.`
+      },
+      {
+        id: 11,
+        category: `legal`,
+        categoryLabel: `Prawne i Odpowiedzialność`,
+        title: `Exit Plan i okres przejściowy (max 30 dni)`,
+        eflText: `Bezterminowy obowiązek utrzymywania pełnej funkcjonalności i bezpłatnego wsparcia migracyjnego przy wyjściu z umowy.`,
+        ourText: `Ograniczenie okresu przejściowego do maksymalnie 30 dni kalendarzowych, pod warunkiem bieżącego regulowania wynagrodzenia ryczałtowego przez Klienta. Wsparcie techniczne w procesie migracji rozliczane według stawek T&M.`,
+        rationale: `Zabezpiecza Wykonawcę przed nieodpłatnym utrzymywaniem środowisk w trakcie przedłużających się migracji po stronie Klienta.`
+      },
+      {
+        id: 12,
+        category: `infra`,
+        categoryLabel: `Infrastruktura i IP`,
+        title: `Prawa autorskie, Background IP i brak depozytu Escrow`,
+        eflText: `Obowiązek deponowania kodu źródłowego i narzędzi u zewnętrznego dostawcy Escrow oraz udzielania nieograniczonych licencji na wszystkie komponenty.`,
+        ourText: `Całkowite wykreślenie depozytu Escrow. Dedykowane motywy stworzone dla EFL są własnością Klienta wg Umowy Głównej; autorskie wtyczki bazowe, narzędzia, skrypty CI/CD i know-how Wykonawcy (Background IP) pozostają jego własnością.`,
+        rationale: `Chroni własność intelektualną agencji i eliminuje kosztowny mechanizm Escrow zbędny dla otwartego CMS WordPress.`
+      }
+    ];
+
+    const CLICKUP_STEPS = [
+      {
+        badge: `KROK 01 / 05`,
+        status: `Status ClickUp: Nowe zgłoszenie`,
+        sla: `Zegar SLA: Weryfikacja wpływu`,
+        title: `Krok 01: Rejestracja w oknie 8:00–16:00 i weryfikacja wpływu na produkcji`,
+        desc: `Wszystkie zgłoszenia serwisowe, błędy oraz alerty podatności trafiają do dedykowanego formularza ClickUp z kompletem danych (URL, opis, kroki odtworzenia, zrzut ekranu). Zgłoszenia wpływające poza oknem 8:00–16:00 podejmowane są od godziny 8:00 najbliższego dnia roboczego. Zegar SLA startuje dopiero po potwierdzeniu przez Wykonawcę występowania podatności w środowisku produkcyjnym.`
+      },
+      {
+        badge: `KROK 02 / 05`,
+        status: `Status ClickUp: Triaging modułowy`,
+        sla: `Zegar SLA: Kwalifikacja ścieżki`,
+        title: `Krok 02: Triaging i kwalifikacja modułu`,
+        desc: `Zespół techniczny kwalifikuje zadanie do właściwego strumienia: Moduł 1 (infrastruktura serwerowa), Moduł 2 (pula 8h/mc marketingu — tylko zadania marketingowe), Moduł 3 (pakiet planowy 16 rbh lub reaktywne T&M dla podatności) albo Moduł 4 (odrębny projekt kosztorysowy). Zgłoszenia CERT nigdy nie obciążają puli marketingowej.`
+      },
+      {
+        badge: `KROK 03 / 05`,
+        status: `Status ClickUp: Wycena do Akceptacji`,
+        sla: `Zegar SLA: WSTRZYMANY (Pauza)`,
+        title: `Krok 03: Bramka kosztowa rbh i pauza SLA`,
+        desc: `Zadania płatne w trybie Time & Materials (naprawa podatności zewnętrznych, adaptacje Breaking Changes powyżej 16 rbh, prace ponad pulę 8h) otrzymują szacunek pracochłonności w rbh. Prace programistyczne ruszają wyłącznie po mailowej akceptacji wyceny przez upoważnioną osobę (Barbara Orszulka). Czas oczekiwania na akceptację wstrzymuje bieg terminów SLA.`
+      },
+      {
+        badge: `KROK 04 / 05`,
+        status: `Status ClickUp: W realizacji (DEV/STAGE)`,
+        sla: `Zegar SLA: Aktywny w oknie 8:00–16:00`,
+        title: `Krok 04: Realizacja DEV/STAGE → PROD`,
+        desc: `Po zatwierdzeniu rbh zespół realizuje poprawkę lub wdraża rozwiązanie tymczasowe (np. regułę WAF przy podatności Zero-Day) na środowiskach DEV/STAGE. Po testach regresyjnych zmiana trafia kontrolowanym potokiem CI/CD na środowisko produkcyjne wraz z wykonaniem kopii migawkowej.`
+      },
+      {
+        badge: `KROK 05 / 05`,
+        status: `Status ClickUp: Zamknięte / Raport`,
+        sla: `Zegar SLA: Zakończony i zaraportowany`,
+        title: `Krok 05: Odbiór i raport SLA`,
+        desc: `Zgłoszenie zostaje zamknięte w ClickUp po weryfikacji na środowisku produkcyjnym. Zmierzone czasy reakcji, mitygacji i naprawy zasilają comiesięczny raport metryk SLA przygotowywany pod wymogi audytu DORA (2 rbh z Pakietu Planowego Modułu 3).`
+      }
+    ];
+
+    let appState = {
+      mod3Variant: 'retainer',
+      mod2Hours: 8,
+      tmReserve: 0,
+      redlineFilter: 'all',
+      redlineSearch: '',
+      redlineView: 'cards',
+      clickUpStep: 0
+    };
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (err) {
+        // Silent fallback when running outside host container
+      }
+    }
+
+    function setMod3Variant(variant) {
+      appState.mod3Variant = variant;
+      updateSimulatorUI();
+      persistState();
+    }
+
+    function setMod2Hours(hours) {
+      appState.mod2Hours = Number(hours) === 0 ? 0 : 8;
+      updateSimulatorUI();
+      persistState();
+    }
+
+    function syncTmFromSlider(val) {
+      const parsed = Math.max(0, Math.min(16, parseInt(val, 10) || 0));
+      appState.tmReserve = parsed;
+      const numEl = document.getElementById('input-tm');
+      if (numEl) numEl.value = String(parsed);
+      updateSimulatorUI();
+      persistState();
+    }
+
+    function syncTmFromNumber(val) {
+      const parsed = Math.max(0, Math.min(16, parseInt(val, 10) || 0));
+      appState.tmReserve = parsed;
+      const sliderEl = document.getElementById('slider-tm');
+      if (sliderEl) sliderEl.value = String(parsed);
+      updateSimulatorUI();
+      persistState();
+    }
+
+    function resetSimulator() {
+      appState.mod3Variant = 'retainer';
+      appState.mod2Hours = 8;
+      appState.tmReserve = 0;
+      const sliderEl = document.getElementById('slider-tm');
+      const numEl = document.getElementById('input-tm');
+      if (sliderEl) sliderEl.value = '0';
+      if (numEl) numEl.value = '0';
+      updateSimulatorUI();
+      persistState();
+    }
+
+    function updateSimulatorUI() {
+      const m3RetBtn = document.getElementById('btn-m3-retainer');
+      const m3BestBtn = document.getElementById('btn-m3-besteffort');
+      const m3NoneBtn = document.getElementById('btn-m3-none');
+      const m2OnBtn = document.getElementById('btn-m2-on');
+      const m2OffBtn = document.getElementById('btn-m2-off');
+
+      if (m3RetBtn) m3RetBtn.classList.toggle('is-active', appState.mod3Variant === 'retainer');
+      if (m3BestBtn) m3BestBtn.classList.toggle('is-active', appState.mod3Variant === 'besteffort');
+      if (m3NoneBtn) m3NoneBtn.classList.toggle('is-active', appState.mod3Variant === 'none');
+      if (m2OnBtn) m2OnBtn.classList.toggle('is-active', appState.mod2Hours === 8);
+      if (m2OffBtn) m2OffBtn.classList.toggle('is-active', appState.mod2Hours === 0);
+
+      let m3Plan = 0;
+      let m3Retainer = 0;
+      if (appState.mod3Variant === 'retainer') {
+        m3Plan = 16;
+        m3Retainer = 8;
+      } else if (appState.mod3Variant === 'besteffort') {
+        m3Plan = 16;
+        m3Retainer = 0;
+      }
+
+      const m2 = appState.mod2Hours;
+      const tm = appState.tmReserve;
+      const total = m2 + m3Plan + m3Retainer + tm;
+
+      const totalEl = document.getElementById('sim-total-rbh');
+      const outM2 = document.getElementById('out-m2');
+      const outM3p = document.getElementById('out-m3p');
+      const outM3r = document.getElementById('out-m3r');
+      const outTm = document.getElementById('out-tm');
+      const slaBox = document.getElementById('sim-sla-status');
+      const mktBox = document.getElementById('sim-mkt-status');
+
+      if (totalEl) totalEl.textContent = `${total} rbh / mc`;
+      if (outM2) outM2.textContent = `${m2} rbh / mc`;
+      if (outM3p) outM3p.textContent = `${m3Plan} rbh / mc`;
+      if (outM3r) outM3r.textContent = `${m3Retainer} rbh / mc`;
+      if (outTm) outTm.textContent = `${tm} rbh / mc`;
+
+      const denom = total > 0 ? total : 1;
+      const segM2 = document.getElementById('seg-m2');
+      const segM3p = document.getElementById('seg-m3p');
+      const segM3r = document.getElementById('seg-m3r');
+      const segTm = document.getElementById('seg-tm');
+
+      if (segM2) segM2.style.width = `${(m2 / denom) * 100}%`;
+      if (segM3p) segM3p.style.width = `${(m3Plan / denom) * 100}%`;
+      if (segM3r) segM3r.style.width = `${(m3Retainer / denom) * 100}%`;
+      if (segTm) segTm.style.width = `${(tm / denom) * 100}%`;
+
+      if (slaBox) {
+        slaBox.className = 'sim-status-box';
+        if (appState.mod3Variant === 'retainer') {
+          slaBox.classList.add('sim-status-box--ok');
+          slaBox.textContent = `Pełna gwarancja SLA (pn.–pt. 8:00–16:00): reakcja CVSS 9.0–10 do 4h rob., obejście do 32h rob., naprawa do 48h rob. po wydaniu łatki.`;
+        } else if (appState.mod3Variant === 'besteffort') {
+          slaBox.classList.add('sim-status-box--warn');
+          slaBox.textContent = `Tryb Best-Effort: comiesięczne aktualizacje planowe (16 rbh) aktywne, ale brak gwarancji czasowych SLA przy nagłych podatnościach (rozliczenie stawką pilną T&M).`;
+        } else {
+          slaBox.classList.add('sim-status-box--err');
+          slaBox.textContent = `Brak Modułu 3: aktywny bezpiecznik zwalnia Wykonawcę z odpowiedzialności za podatności, błędy oraz stabilność warstwy aplikacji CMS WordPress.`;
+        }
+      }
+
+      if (mktBox) {
+        if (m2 === 8) {
+          mktBox.textContent = `Ochrona budżetu marketingu: pełne 8 rbh/mc zabezpieczone przed zadaniami CERT i audytami.`;
+        } else {
+          mktBox.textContent = `Brak stałej puli marketingowej — ewentualne prace redakcyjne zlecane odrębnie w trybie T&M.`;
+        }
+      }
+    }
+
+    function setRedlineFilter(category) {
+      appState.redlineFilter = category;
+      renderRedlines();
+      persistState();
+    }
+
+    function setRedlineSearch(query) {
+      appState.redlineSearch = query || '';
+      renderRedlines();
+      persistState();
+    }
+
+    function setRedlineView(viewMode) {
+      appState.redlineView = viewMode;
+      renderRedlines();
+      persistState();
+    }
+
+    function resetRedlineFilters() {
+      appState.redlineFilter = 'all';
+      appState.redlineSearch = '';
+      const searchInput = document.getElementById('redline-search');
+      if (searchInput) searchInput.value = '';
+      renderRedlines();
+      persistState();
+    }
+
+    function renderRedlines() {
+      const btnAll = document.getElementById('filter-all');
+      const btnLegal = document.getElementById('filter-legal');
+      const btnSla = document.getElementById('filter-sla');
+      const btnInfra = document.getElementById('filter-infra');
+      const btnCards = document.getElementById('view-cards');
+      const btnTable = document.getElementById('view-table');
+
+      if (btnAll) btnAll.classList.toggle('btn--active', appState.redlineFilter === 'all');
+      if (btnLegal) btnLegal.classList.toggle('btn--active', appState.redlineFilter === 'legal');
+      if (btnSla) btnSla.classList.toggle('btn--active', appState.redlineFilter === 'sla');
+      if (btnInfra) btnInfra.classList.toggle('btn--active', appState.redlineFilter === 'infra');
+
+      if (btnCards) btnCards.classList.toggle('btn--active', appState.redlineView === 'cards');
+      if (btnTable) btnTable.classList.toggle('btn--active', appState.redlineView === 'table');
+
+      const q = appState.redlineSearch.trim().toLowerCase();
+      const filtered = REDLINES_DATA.filter((item) => {
+        const matchCat = appState.redlineFilter === 'all' || item.category === appState.redlineFilter;
+        const matchText = !q ||
+          item.title.toLowerCase().includes(q) ||
+          item.eflText.toLowerCase().includes(q) ||
+          item.ourText.toLowerCase().includes(q) ||
+          item.rationale.toLowerCase().includes(q);
+        return matchCat && matchText;
+      });
+
+      const cardsEl = document.getElementById('redlines-cards-container');
+      const tableWrap = document.getElementById('redlines-table-container');
+      const tableBody = document.getElementById('redlines-table-body');
+      const emptyEl = document.getElementById('redlines-empty');
+
+      if (!cardsEl || !tableWrap || !tableBody || !emptyEl) return;
+
+      if (filtered.length === 0) {
+        cardsEl.classList.add('hidden');
+        tableWrap.classList.add('hidden');
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+
+      if (appState.redlineView === 'cards') {
+        tableWrap.classList.add('hidden');
+        cardsEl.classList.remove('hidden');
+        cardsEl.innerHTML = '';
+
+        filtered.forEach((item) => {
+          const card = document.createElement('article');
+          card.className = 'redline-card';
+
+          const badgeClass = item.category === 'legal' ? 'pill--navy' : (item.category === 'sla' ? 'pill--teal' : 'pill--warn');
+          const paddedNum = item.id < 10 ? `0${item.id}` : `${item.id}`;
+
+          card.innerHTML = `
+            <div class="redline-card-head">
+              <div style="display: flex; align-items: center; gap: var(--space-sm);">
+                <span class="redline-num">#${paddedNum}</span>
+                <h3 class="redline-title">${item.title}</h3>
+              </div>
+              <span class="pill ${badgeClass}">${item.categoryLabel}</span>
+            </div>
+            <div class="redline-block redline-block--efl">
+              <span class="redline-block-label">Wzorzec EFL (wykreślenie / korekta)</span>
+              ${item.eflText}
+            </div>
+            <div class="redline-block redline-block--our">
+              <span class="redline-block-label">Stanowisko Wykonawcy (Redline)</span>
+              ${item.ourText}
+            </div>
+            <div class="redline-block redline-block--rationale">
+              <span class="redline-block-label">Uzasadnienie negocjacyjne</span>
+              ${item.rationale}
+            </div>
+          `;
+          cardsEl.appendChild(card);
+        });
+      } else {
+        cardsEl.classList.add('hidden');
+        tableWrap.classList.remove('hidden');
+        tableBody.innerHTML = '';
+
+        filtered.forEach((item) => {
+          const tr = document.createElement('tr');
+          const badgeClass = item.category === 'legal' ? 'pill--navy' : (item.category === 'sla' ? 'pill--teal' : 'pill--warn');
+          const paddedNum = item.id < 10 ? `0${item.id}` : `${item.id}`;
+          tr.innerHTML = `
+            <td class="num-cell">#${paddedNum}</td>
+            <td><span class="pill ${badgeClass}">${item.categoryLabel}</span></td>
+            <td><strong>${item.title}</strong></td>
+            <td>${item.eflText}</td>
+            <td><strong>${item.ourText}</strong><br><span style="color: var(--on-surface-variant); font-size: 0.8rem;">${item.rationale}</span></td>
+          `;
+          tableBody.appendChild(tr);
+        });
+      }
+    }
+
+    function selectClickUpStep(idx) {
+      const clamped = Math.max(0, Math.min(CLICKUP_STEPS.length - 1, idx));
+      appState.clickUpStep = clamped;
+      updateClickUpUI();
+      persistState();
+    }
+
+    function stepClickUp(delta) {
+      selectClickUpStep(appState.clickUpStep + delta);
+    }
+
+    function updateClickUpUI() {
+      const idx = appState.clickUpStep;
+      for (let i = 0; i < CLICKUP_STEPS.length; i++) {
+        const tab = document.getElementById(`step-tab-${i}`);
+        if (tab) tab.classList.toggle('is-active', i === idx);
+      }
+
+      const step = CLICKUP_STEPS[idx];
+      if (!step) return;
+
+      const badgeEl = document.getElementById('step-detail-badge');
+      const statusEl = document.getElementById('step-detail-status');
+      const slaEl = document.getElementById('step-detail-sla');
+      const titleEl = document.getElementById('step-detail-title');
+      const descEl = document.getElementById('step-detail-desc');
+      const prevBtn = document.getElementById('btn-step-prev');
+      const nextBtn = document.getElementById('btn-step-next');
+
+      if (badgeEl) badgeEl.textContent = step.badge;
+      if (statusEl) statusEl.textContent = step.status;
+      if (slaEl) slaEl.textContent = step.sla;
+      if (titleEl) titleEl.textContent = step.title;
+      if (descEl) descEl.textContent = step.desc;
+      if (prevBtn) prevBtn.disabled = idx === 0;
+      if (nextBtn) nextBtn.disabled = idx === CLICKUP_STEPS.length - 1;
+    }
+
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            if (saved.mod3Variant) appState.mod3Variant = saved.mod3Variant;
+            if (typeof saved.mod2Hours === 'number') appState.mod2Hours = saved.mod2Hours;
+            if (typeof saved.tmReserve === 'number') appState.tmReserve = saved.tmReserve;
+            if (saved.redlineFilter) appState.redlineFilter = saved.redlineFilter;
+            if (typeof saved.redlineSearch === 'string') appState.redlineSearch = saved.redlineSearch;
+            if (saved.redlineView) appState.redlineView = saved.redlineView;
+            if (typeof saved.clickUpStep === 'number') appState.clickUpStep = saved.clickUpStep;
+          }
+        }
+      } catch (err) {
+        // Proceed with defaults if no saved state
+      }
+
+      const sliderEl = document.getElementById('slider-tm');
+      const numEl = document.getElementById('input-tm');
+      const searchEl = document.getElementById('redline-search');
+      if (sliderEl) sliderEl.value = String(appState.tmReserve);
+      if (numEl) numEl.value = String(appState.tmReserve);
+      if (searchEl) searchEl.value = appState.redlineSearch;
+
+      updateSimulatorUI();
+      renderRedlines();
+      updateClickUpUI();
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
